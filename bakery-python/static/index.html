@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Касса пекарни</title>
+<style>
+:root
+{
+    --desk:#e4d3b5;
+    --ticket-hole:var(--desk);
+    --sheet:#fbf7ec;
+    --ink:#3b2f24;
+    --mute:#7b6c5a;
+    --line:#c9b99b;
+    --accent:#2f4d74;
+    --stamp:#a63d2f;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark)
+{
+    :root:not([data-theme="light"])
+    {
+        --desk:#c4ae88;
+        --ticket-hole:var(--desk);
+        --sheet:#ece4d0;
+        --ink:#2f261d;
+        --mute:#6d5f4e;
+        --line:#b3a284;
+        --accent:#2b4568;
+        --stamp:#9a362a
+    }
+}
+:root[data-theme="dark"]
+{
+    --desk:#c4ae88;
+    --ticket-hole:var(--desk);
+    --sheet:#ece4d0;
+    --ink:#2f261d;
+    --mute:#6d5f4e;
+    --line:#b3a284;
+    --accent:#2b4568;
+    --stamp:#9a362a
+}
+*
+{
+    box-sizing:border-box
+}
+[hidden]
+{
+    display:none!important
+}
+html
+{
+    height:100%;
+    scroll-padding-top:env(safe-area-inset-top,0px)
+}
+body
+{
+    margin:0;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    background-color:var(--desk);
+    background-image:radial-gradient(rgba(60,40,20,.08) 1px,transparent 1px);
+    background-size:5px 5px;
+    color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif
+}
+.wrap
+{
+    flex:1;
+    min-height:0;
+    display:flex;
+    padding:12px
+}
+.sheet
+{
+    flex:1;
+    min-width:0;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:20px 26px;
+    background:var(--sheet);
+    border-top:8px dotted var(--desk);
+    border-bottom:8px dotted var(--desk);
+    box-shadow:0 6px 18px rgba(60,40,20,.28)
+}
+.cols
+{
+    flex:1;
+    min-height:0;
+    display:grid;
+    grid-template-columns:2fr 3fr;
+    gap:20px
+}
+.col
+{
+    min-width:0;
+    min-height:0;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px
+}
+.col+.col
+{
+    border-left:2px dashed var(--line);
+    padding-left:20px
+}
+.mid
+{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+    text-align:center
+}
+h1
+{
+    margin:0;
+    font-size:clamp(24px,3.4vw,40px);
+    letter-spacing:.08em
+}
+.top
+{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:6px 14px
+}
+.badge,.hint
+{
+    font-size:15px;
+    color:var(--mute)
+}
+.hint
+{
+    margin:0
+}
+.microw
+{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-height:40px
+}
+.mic
+{
+    font-size:30px;
+    background:none;
+    border:0;
+    padding:0;
+    cursor:pointer;
+    opacity:.6
+}
+.mic.on
+{
+    opacity:1;
+    animation:p 1.2s infinite
+}
+@keyframes p
+{
+    50%
+    {
+        transform:scale(1.18)
+    }
+}
+#heard
+{
+    font-style:italic;
+    color:var(--mute);
+    font-size:15px
+}
+.btn
+{
+    font:inherit;
+    font-size:16px;
+    color:var(--sheet);
+    background:var(--accent);
+    border:1px solid var(--accent);
+    border-radius:8px;
+    padding:10px 16px;
+    cursor:pointer
+}
+.btn.alt
+{
+    background:transparent;
+    color:var(--accent)
+}
+.btn.red
+{
+    background:var(--stamp);
+    border-color:var(--stamp)
+}
+.btn:active,#start:active
+{
+    transform:scale(.97)
+}
+ul
+{
+    list-style:none;
+    margin:0;
+    padding:0
+}
+li
+{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px 10px;
+    padding:9px 2px;
+    border-bottom:1px dashed var(--line);
+    font-size:clamp(16px,1.9vw,22px)
+}
+li::before
+{
+    content:"";
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--accent)
+}
+li.em
+{
+    color:var(--mute);
+    font-style:italic
+}
+li.em::before
+{
+    display:none
+}
+.nm
+{
+    flex:1;
+    min-width:120px
+}
+.pr
+{
+    min-width:64px;
+    text-align:right
+}
+.q button
+{
+    font:inherit;
+    width:28px;
+    height:28px;
+    margin:0 3px;
+    border:1px solid var(--accent);
+    background:transparent;
+    color:var(--accent);
+    border-radius:6px;
+    cursor:pointer
+}
+.tot
+{
+    display:flex;
+    justify-content:space-between;
+    font-size:clamp(20px,2.6vw,28px)
+}
+.row
+{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px
+}
+input
+{
+    flex:1;
+    min-width:0;
+    font:inherit;
+    font-size:16px;
+    padding:10px 12px;
+    border:1px solid var(--mute);
+    border-radius:8px;
+    background:transparent;
+    color:var(--ink)
+}
+.menu
+{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:8px
+}
+.menu button
+{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:8px;
+    text-align:left;
+    font:inherit;
+    font-size:16px;
+    color:var(--ink);
+    background:transparent;
+    border:1px dashed var(--mute);
+    border-radius:6px;
+    cursor:pointer
+}
+.pic
+{
+    position:relative;
+    aspect-ratio:4/3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:44px;
+    border-radius:4px;
+    background:rgba(60,40,20,.08);
+    overflow:hidden
+}
+.pic img
+{
+    width:100%;
+    height:100%;
+    object-fit:cover
+}
+.cap
+{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px
+}
+.edit
+{
+    position:absolute;
+    right:4px;
+    top:4px;
+    font:14px/1 Georgia,serif;
+    font-style:normal;
+    padding:4px 7px;
+    background:var(--sheet);
+    border:1px solid var(--mute);
+    border-radius:6px
+}
+.logo
+{
+    height:92px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:6px;
+    border:2px dashed var(--mute);
+    border-radius:8px;
+    color:var(--mute);
+    letter-spacing:.2em;
+    font-size:14px;
+    overflow:hidden
+}
+.logo img
+{
+    max-width:100%;
+    max-height:100%
+}
+#cash .logo
+{
+    cursor:pointer
+}
+.sec
+{
+    grid-column:1/-1
+}
+.dk
+{
+    grid-column:1/-1;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px 14px;
+    padding:8px;
+    border:1px dashed var(--mute);
+    border-radius:6px
+}
+.dk .pic
+{
+    aspect-ratio:auto;
+    width:64px;
+    height:48px;
+    font-size:30px;
+    flex:none
+}
+.dn
+{
+    flex:1;
+    min-width:90px;
+    font-size:20px
+}
+.sizes
+{
+    display:flex;
+    gap:8px
+}
+.menu .sizes button
+{
+    align-items:center;
+    gap:2px;
+    min-width:76px;
+    padding:8px 10px;
+    text-align:center;
+    font-size:15px
+}
+.menu b
+{
+    white-space:nowrap
+}
+#start
+{
+    font:inherit;
+    font-weight:700;
+    font-size:clamp(40px,7vw,84px);
+    letter-spacing:.08em;
+    color:var(--stamp);
+    background:transparent;
+    border:5px double var(--stamp);
+    border-radius:10px;
+    padding:.35em .7em;
+    transform:rotate(-2deg);
+    cursor:pointer
+}
+#paysum
+{
+    font-size:clamp(44px,8vw,80px);
+    font-weight:700
+}
+@media (max-width:700px)
+{
+    .cols
+    {
+        flex:none;
+        grid-template-columns:1fr
+    }
+    .col
+    {
+        overflow:visible
+    }
+    .col+.col
+    {
+        border-left:0;
+        padding-left:0
+    }
+}
+/* планшет: крупные зоны нажатия (не меньше 48–56 px) */
+button
+{
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none
+}
+.btn
+{
+    min-height:56px;
+    padding:14px 24px;
+    font-size:20px;
+    border-radius:12px
+}
+.q button
+{
+    width:48px;
+    height:48px;
+    margin:0 6px;
+    font-size:24px;
+    border-radius:10px
+}
+.q button[data-a="del"]
+{
+    margin-left:18px;
+    border-color:var(--stamp);
+    color:var(--stamp)
+}
+li
+{
+    padding:12px 2px;
+    font-size:clamp(18px,2.4vw,26px)
+}
+.pr
+{
+    min-width:76px
+}
+.tot
+{
+    font-size:clamp(24px,3vw,32px)
+}
+.mic
+{
+    min-width:56px;
+    min-height:56px;
+    font-size:34px
+}
+.hint,#heard
+{
+    font-size:16px
+}
+.menu
+{
+    grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    gap:12px
+}
+.menu button
+{
+    min-height:72px;
+    padding:10px;
+    font-size:18px
+}
+.menu button:active
+{
+    background:rgba(47,77,116,.14);
+    transform:scale(.97)
+}
+.menu .sizes button
+{
+    min-width:92px;
+    min-height:68px;
+    padding:10px 12px;
+    font-size:18px
+}
+.dk
+{
+    padding:10px;
+    gap:12px 16px
+}
+.dk .pic
+{
+    width:84px;
+    height:62px
+}
+.dn
+{
+    font-size:24px
+}
+.edit
+{
+    font-size:20px;
+    padding:8px 12px
+}
+#k-hist
+{
+    flex:1
+}
+#k-histbtn,#k-back2
+{
+    margin-left:auto
+}
+.chk
+{
+    border:1px dashed var(--mute);
+    border-radius:8px;
+    padding:12px 14px
+}
+.chk-h
+{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding-bottom:6px;
+    border-bottom:1px dashed var(--line);
+    font-size:20px
+}
+.chk-i
+{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:4px 0;
+    font-size:18px;
+    color:var(--mute)
+}
+/* компактное меню: меньше прокрутки, полосы прокрутки скрыты, листать можно пальцем в любом месте колонки */
+.col,.sheet,#c-list,#k-list
+{
+    scrollbar-width:none;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch
+}
+.col::-webkit-scrollbar,.sheet::-webkit-scrollbar,#c-list::-webkit-scrollbar,#k-list::-webkit-scrollbar
+{
+    display:none
+}
+.logo
+{
+    height:64px
+}
+.menu
+{
+    grid-template-columns:repeat(auto-fill,minmax(168px,1fr));
+    gap:8px
+}
+.menu>button
+{
+    flex-direction:row;
+    align-items:center;
+    gap:8px;
+    min-height:64px;
+    padding:6px 8px
+}
+.menu>button .pic
+{
+    flex:none;
+    width:50px;
+    height:50px;
+    font-size:28px
+}
+.menu>button .cap
+{
+    flex:1;
+    min-width:0;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+    font-size:15px;
+    line-height:1.15
+}
+.menu>button .edit
+{
+    right:0;
+    top:0;
+    padding:4px 7px;
+    font-size:15px
+}
+.sec
+{
+    margin:4px 0 0;
+    font-size:16px
+}
+.dk .pic
+{
+    width:52px;
+    height:44px;
+    font-size:26px
+}
+.dn
+{
+    font-size:20px
+}
+.sizes
+{
+    gap:6px
+}
+.menu .sizes button
+{
+    min-width:72px;
+    min-height:56px;
+    padding:6px 8px;
+    font-size:16px
+}
+#c-list
+{
+    flex:1;
+    min-height:180px;
+    max-height:none;
+    overflow:auto
+}
+#k-list
+{
+    flex:1;
+    min-height:220px;
+    max-height:none;
+    overflow:auto
+}
+.q button:disabled
+{
+    opacity:.35
+}
+@keyframes fl
+{
+    from
+    {
+        background:rgba(47,77,116,.28)
+    }
+    to
+    {
+        background:transparent
+    }
+}
+li.new
+{
+    animation:fl 1.2s ease-out
+}
+#cash .logo
+{
+    cursor:default
+}
+#cash.editing .logo
+{
+    cursor:pointer;
+    border-color:var(--accent);
+    color:var(--accent)
+}
+#k-edit
+{
+    margin-top:auto
+}
+#cash.editing #k-edit
+{
+    background:var(--accent);
+    color:var(--sheet)
+}
+.tg
+{
+    flex-basis:100%;
+    display:block;
+    text-align:center;
+    font-style:normal;
+    font-size:15px;
+    padding:10px;
+    border:1px solid var(--stamp);
+    border-radius:8px;
+    color:var(--stamp)
+}
+.tg.back
+{
+    border-color:var(--accent);
+    color:var(--accent)
+}
+.ed>button
+{
+    flex-wrap:wrap
+}
+.dk .tg
+{
+    flex:none;
+    margin-left:auto;
+    padding:10px 14px
+}
+.menu .off .pic,.menu .off .cap,.menu .off .dn,.menu .off .sizes
+{
+    opacity:.4
+}
+/* края листа: полукруглые вырезы, как у билета */
+.sheet
+{
+    border:0;
+    padding:clamp(54px,7vh,78px) 26px 36px;
+    background:radial-gradient(circle at 56px 0,var(--desk) 23px,transparent 24px) 0 0/112px 26px repeat-x,radial-gradient(circle at 56px 100%,var(--desk) 23px,transparent 24px) 0 100%/112px 26px repeat-x,var(--sheet)
+}
+/* логотип подстраивается под картинку: квадратный и широкий логотип видны целиком */
+.logo
+{
+    height:auto;
+    min-height:64px
+}
+.logo.has
+{
+    border-color:transparent;
+    padding:0
+}
+.logo img
+{
+    max-width:100%;
+    max-height:150px;
+    width:auto;
+    height:auto
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="sheet" id="cust">
+  <div class="mid" id="c-idle"><button id="start">НАЧАТЬ</button></div>
+  <div class="cols" id="c-order">
+    <div class="col">
+      <div class="logo"></div>
+      <div class="microw"><button id="mic" class="mic" title="Включить микрофон">🔇</button><span id="heard"></span></div>
+      <h1>КОРЗИНА</h1>
+      <ul id="c-list"></ul>
+      <div class="tot"><span>Итого</span><b id="c-total"></b></div>
+      <button id="goPay" class="btn">Оплатить</button>
+    </div>
+    <div class="col">
+      <h1>МЕНЮ</h1>
+      <div class="menu" id="menu"></div>
+      <div class="menu" id="drinks"></div>
+      
+    </div>
+  </div>
+  <div class="mid" id="c-pay">
+    <h1 id="payh"></h1>
+    <div id="paysum"></div>
+    <button id="tap" class="btn">Эмуляция: карта приложена</button>
+  </div>
+</section>
+<section class="sheet" id="cash" hidden>
+  <div class="col" id="k-hist" hidden></div>
+  <div class="cols">
+    <div class="col">
+      <div class="logo"></div>
+      <div class="top"><h1>ЗАКАЗ</h1><span id="k-st" class="badge"></span><button id="k-histbtn" class="btn alt">История чеков</button></div>
+      <ul id="k-list"></ul>
+      <div class="tot"><span>Итого</span><b id="k-total"></b></div>
+      <div class="row">
+        <button id="k-start" class="btn">Начать заказ</button>
+        <button id="k-pay" class="btn">К оплате</button>
+        <button id="k-back" class="btn alt">Вернуть к заказу</button>
+        <button id="k-cancel" class="btn red">Отменить заказ</button>
+      </div>
+      <button id="k-edit" class="btn alt">Режим изменения</button>
+    </div>
+    <div class="col">
+      <h1>МЕНЮ</h1>
+      <div class="menu" id="kmenu"></div>
+      <div class="menu" id="kdrinks"></div>
+      <p class="badge" id="k-note" hidden>Режим изменения: ✎ — сменить картинку, «Убрать с витрины» — позиция закончилась, «Вернуть в продажу» — испечена. Покупатель убранные позиции не видит.</p>
+    </div>
+  </div>
+</section>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+const $=id=>document.getElementById(id);
+const GN=['Выпечка','Сладкое','Мясное и основное'];
+const MENU=[
+ {n:'Круассан',p:65,g:0,e:'🥐',r:/круассан\S*/g},
+ {n:'Круассан с шоколадом и фундуком',p:80,g:0,e:'🍫',r:/круассан\S* с (?:шоколад|фундук)\S*(?: и (?:с )?(?:шоколад|фундук)\S*)?|шоколадн\S* круассан\S*/g},
+ {n:'Багет',p:70,g:0,e:'🥖',r:/багет\S*/g},
+ {n:'Чиабатта',p:80,g:0,e:'🍞',r:/чи?абат\S*|чибат\S*/g},
+ {n:'Хлеб столичный',p:68,g:0,e:'🍞',r:/(?:хлеб\S* )?столичн\S*/g},
+ {n:'Хлеб зерновой',p:70,g:0,e:'🌾',r:/(?:хлеб\S* )?зернов\S*/g},
+ {n:'Хлеб ржаной',p:85,g:0,e:'🍞',r:/(?:хлеб\S* )?ржан\S*/g},
+ {n:'Эклер с заварным кремом',p:65,g:1,e:'🧁',r:/эклер\S* (?:с )?заварн\S*(?: крем\S*)?|заварн\S* эклер\S*/g},
+ {n:'Эклер с масляным кремом',p:65,g:1,e:'🧁',r:/эклер\S* (?:с )?маслян\S*(?: крем\S*)?|маслян\S* эклер\S*/g},
+ {n:'Муравейник',p:85,g:1,e:'🍪',r:/муравей\S*/g},
+ {n:'Безе',p:40,g:1,e:'🍥',r:/безе/g},
+ {n:'Пирог с яблоком',p:65,g:1,e:'🍎',r:/(?:пирог\S*|пирожо?к\S*) с яблоч?\S*|яблочн\S* пирог\S*/g},
+ {n:'Пирог с малиной',p:70,g:1,e:'🍓',r:/(?:пирог\S*|пирожо?к\S*) с малин\S*|малинов\S* пирог\S*/g},
+ {n:'Чизкейк',p:110,g:1,e:'🍰',r:/чизк[еэ]йк\S*/g},
+ {n:'Чизкейк шоколадный',p:110,g:1,e:'🍫',r:/чизк[еэ]йк\S* шоколадн\S*|шоколадн\S* чизк[еэ]йк\S*/g},
+ {n:'Картошка',p:60,g:1,e:'🥔',r:/картошк\S*|картофел\S*/g},
+ {n:'Медовик',p:70,g:1,e:'🍯',r:/медовик\S*/g},
+ {n:'Наполеон',p:115,g:1,e:'🎂',r:/наполеон\S*/g},
+ {n:'Пирог с мясом',p:85,g:2,e:'🥧',r:/(?:пирог\S*|пирожо?к\S*) с мяс\S*|мясн\S* пирог\S*/g},
+ {n:'Улитка с мясом',p:80,g:2,e:'🥐',r:/улитк\S*(?: (?:с )?мяс\S*)?/g},
+ {n:'Сосиска в тесте',p:70,g:2,e:'🌭',r:/сосиск\S*(?: в тест\S*)?/g},
+ {n:'Хачапури',p:60,g:2,e:'🧀',r:/хачапур\S*/g}
+];
+const FOOD=MENU.length;
+/* напитки: у каждого три объёма, каждый объём — отдельная позиция меню */
+const VOLS=['0.3 л','0.4 л','0.5 л'];
+const DRINKS=[
+ {n:'Чай',e:'🍵',p:[50,60,65],r:/ча[йяюе]\S*/g},
+ {n:'Американо',e:'☕',p:[60,70,75],r:/(?:американо|кофе)\S*/g},
+ {n:'Капучино',e:'☕',p:[75,85,90],r:/капучино\S*/g}
+];
+const DW='(?:ча[йяюе]|кофе|американо|капучино)[^ ]*';
+DRINKS.forEach(d=>VOLS.forEach((v,j)=>MENU.push({n:d.n+' '+v,p:d.p[j]})));
+const NUM={один:1,одна:1,одну:1,одно:1,два:2,две:2,пара:2,пару:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10};
+const ERR={'not-allowed':'Браузер не дал доступ к микрофону. Внутри окна чата это обычно запрещено: откройте страницу в отдельной вкладке и разрешите микрофон.','audio-capture':'Микрофон не найден или занят другой программой.','network':'Нет связи с сервисом распознавания речи: браузер отправляет звук на серверы Google, поэтому нужен интернет. Выбирайте блюда касанием по меню.'};
+ERR['service-not-allowed']=ERR['not-allowed'];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let cart={},ord=[],last=null,flash=null,st='idle',rec=null,listening=false,micOK=true;
+const isC=()=>location.hash!=='#cashier';
+const sum=()=>Object.keys(cart).reduce((s,i)=>s+cart[i]*MENU[i].p,0);
+const note=s=>$('heard').textContent=s;
+const EMO=['🥐','🍫','🥖','🌀','🥟','🍎','🍞','🧁','☕','☕','🍵'];
+let imgs={},logo=null,pick=null,mk='',off=[],edit=false;
+try{imgs=JSON.parse(localStorage.getItem('bk-imgs')||'{}');logo=localStorage.getItem('bk-logo');off=JSON.parse(localStorage.getItem('bk-off')||'[]')}catch(_){}
+const S=()=>({cart,ord,last,st,flash,imgs,logo,off});
+/* ord — порядок позиций в корзине: новая позиция всегда в конце (ключи-числа объекта JS сами сортируются) */
+const bump=i=>{ord=(ord||[]).filter(x=>x!=i);ord.push(''+i)};
+const MAXQ=30; /* защита от больших заказов: не больше 30 штук одной позиции */
+const mark=i=>{flash=i;setTimeout(()=>{flash=null},1500)};
+const save=()=>{try{localStorage.setItem('bk-imgs',JSON.stringify(imgs));localStorage.setItem('bk-off',JSON.stringify(off));logo?localStorage.setItem('bk-logo',logo):localStorage.removeItem('bk-logo')}catch(_){}};
+/* картинки позиций и логотип: менять может только кассир (значок ✎ на карточке, клик по логотипу) */
+/* режим изменения (только экран кассира): картинки, логотип и «стоп-лист» — что закончилось на прилавке и что испечено */
+const inEdit=()=>edit&&!isC();
+const isOff=i=>(off||[]).includes(i<FOOD?+i:FOOD+Math.floor((i-FOOD)/3)*3);
+function toggleOff(i){
+  off=off.includes(i)?off.filter(x=>x!==i):[...off,i];
+  if(off.includes(i))(i<FOOD?[i]:[i,i+1,i+2]).forEach(x=>delete cart[x]); /* закончилось — убираем и из текущего заказа */
+  save();render();
+}
+function art(){
+  if(!Array.isArray(off))off=[];
+  const ed=inEdit();
+  const k=(isC()?'c':ed?'e':'k')+Object.keys(imgs).map(i=>i+':'+imgs[i].length)+(logo?logo.length:0)+'|'+off;
+  if(k===mk)return;mk=k;
+  const pic=(i,e)=>`<span class="pic">${imgs[i]?`<img src="${imgs[i]}" alt="">`:e}${ed?`<i class="edit" data-p="${i}">✎</i>`:''}</span>`;
+  const tg=i=>ed?`<i class="tg${off.includes(i)?' back':''}" data-t="${i}">${off.includes(i)?'＋ Вернуть в продажу':'✕ Убрать с витрины'}</i>`:'';
+  let pg=-1;
+  const food=MENU.slice(0,FOOD).map((m,i)=>{
+    if(off.includes(i)&&!ed)return '';
+    const h=m.g!==pg?`<h3 class="sec">${GN[m.g]}</h3>`:'';pg=m.g;
+    return h+`<button data-i="${i}" class="${off.includes(i)?'off':''}">${pic(i,m.e)}<span class="cap"><span>${m.n}</span><b>${m.p} ₽</b></span>${tg(i)}</button>`;
+  }).join('');
+  const dr=DRINKS.map((d,n)=>{
+    const f=FOOD+n*3,o=off.includes(f);
+    if(o&&!ed)return '';
+    return `<div class="dk${o?' off':''}">${pic(f,d.e)}<b class="dn">${d.n}</b><span class="sizes">${VOLS.map((v,j)=>`<button data-i="${f+j}"><span>${v}</span><b>${d.p[j]} ₽</b></button>`).join('')}</span>${tg(f)}</div>`;
+  }).join('');
+  $('menu').innerHTML=$('kmenu').innerHTML=food;
+  $('drinks').innerHTML=$('kdrinks').innerHTML=dr?'<h3 class="sec">Напитки</h3>'+dr:'';
+  $('kmenu').className=$('kdrinks').className='menu'+(ed?' ed':'');
+  document.querySelectorAll('.logo').forEach(l=>{l.classList.toggle('has',!!logo);l.innerHTML=logo?`<img src="${logo}" alt="">`:(ed?'ЛОГОТИП · нажмите, чтобы загрузить':'ЛОГОТИП')});
+}
+
+/* синхронизация двух экранов (две вкладки или окна одного браузера) */
+let ver=0;
+const push=()=>fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S())}).then(r=>r.json()).then(d=>{ver=d.v}).catch(()=>{});
+(async function poll(){
+  try{const d=await(await fetch('/api/state?v='+ver)).json();
+    if(d.v!==ver){ver=d.v;if(d.s){({cart,ord,last,st,flash,imgs,logo,off}=d.s);render(false)}}}catch(_){}
+  setTimeout(poll,700);
+})();
+
+function parse(t){
+  const raw=t.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
+  /* Не выбираем за покупателя, если он сомневается или перечисляет альтернативы. */
+  const uncertain=/(?:^| )(?:или|либо|может|возможно|наверное|пожалуй|не уверен\S*|не знаю|что нибудь|что нибудь|что то|какой нибудь|какую нибудь|какое нибудь|примерно|типа|если есть|что посоветуете)(?: |$)/.test(raw);
+  if(uncertain)return {ops:[],fin:false,uncertain:true};
+  t=t.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
+  /* Распознавание речи иногда обрезает последнюю гласную в слове «безе».
+     Исправляем «без» только в явном контексте заказа, не затрагивая «кофе без сахара». */
+  if(/(?:^| )(?:можно|добавь|добавьте|положи|положите|дайте|хочу|мне|закажите|закажи)(?: |$)/.test(t)){
+    t=t.replace(/(?:^| )без(?= (?:пожалуйста)?$)/g, ' безе');
+  }
+  /* Два вкуса одного эклера превращаем в два самостоятельных названия.
+     Поддерживаются оба порядка и необязательное слово «крем». */
+  t=t.replace(/эклер\S*\s+(?:с\s+)?(маслян\S*)(?:\s+крем\S*)?\s+и\s+(?:с\s+)?(заварн\S*)(?:\s+крем\S*)?/g,
+    '$1 эклер и $2 эклер');
+  t=t.replace(/эклер\S*\s+(?:с\s+)?(заварн\S*)(?:\s+крем\S*)?\s+и\s+(?:с\s+)?(маслян\S*)(?:\s+крем\S*)?/g,
+    '$1 эклер и $2 эклер');
+  t=t.replace(/(маслян\S*)\s+и\s+(заварн\S*)\s+эклер\S*/g,
+    '$1 эклер и $2 эклер');
+  t=t.replace(/(заварн\S*)\s+и\s+(маслян\S*)\s+эклер\S*/g,
+    '$1 эклер и $2 эклер');
+  const fin=/на этом все|это все|вот и все|больше ничего|хватит|оплат|оплач|рассчита|(^| )все$/.test(t);
+  t=t.replace(/(?<!\d)([1-9])0([345])(?!\d)/g,'$1 0$2');
+  t=t.replace(/(?<!\d)0 ?3(?!\d)|ноль (?:целых )?три|триста/g,' ~s ').replace(/(?<!\d)0 ?4(?!\d)|ноль (?:целых )?четыре|четыреста/g,' ~m ').replace(/(?<!\d)0 ?5(?!\d)|ноль (?:целых )?пять|пол ?литра|пятьсот/g,' ~l ')
+    .replace(/маленьк\S*|небольш\S*/g,' @s ').replace(/средн\S*/g,' @m ').replace(/больш\S*/g,' @l ')
+    .replace(/ +/g,' ').replace(/кофе( [~@][sml])? американо|американо( [~@][sml])? кофе/g,(a,x,y)=>'американо'+(x||y||'')).replace(new RegExp('('+DW+') (?:по )?~([sml])','g'),'$1~$2').replace(new RegExp('(?<=^| )[~@]([sml]) ('+DW+')','g'),'$2~$1').replace(new RegExp('('+DW+') @([sml])','g'),'$1~$2')
+    .replace(/[а-я]+|\d+/g,w=>NUM[w]?'#'+NUM[w]:/\d/.test(w)?'#'+w:w)
+    .replace(/(?:(#\d+) )?((?:пирог|пирожо?к)\S*) с ((?:яблоч?|мяс|малин)\S*) и (?:с )?((?:яблоч?|мяс|малин)\S*)/g,(a,n,p,x,y)=>`${n||''} ${p} с ${x} и ${n||''} ${p} с ${y}`);
+  const m=[];
+  [...MENU.slice(0,FOOD).map((f,i)=>({i,r:f.r})),...DRINKS.map((d,k)=>({k,r:d.r}))].forEach(it=>{for(const x of t.matchAll(it.r))m.push({i:it.i,k:it.k,w:x[0],s:x.index,e:x.index+x[0].length})});
+  m.sort((a,b)=>a.s-b.s||b.e-a.e);
+  const ops=[];let end=0;
+  for(const x of m){
+    if(x.s<end)continue;
+    const g=t.slice(end,x.s),q=[...g.matchAll(/#(\d+)/g)].pop();
+    const i=x.i??FOOD+x.k*3+({s:0,m:1,l:2}[(x.w.match(/~([sml])/)||[])[1]]??1);
+    end=x.e;
+    if(/(?:^| )(?:не|вместо|взамен) $/.test(g)){for(let k=ops.length;k--;)if(ops[k].i===i)ops.splice(k,1);continue} /* «не картошку, а ...» — позиция отменена самой фразой */
+    let set=/лучше|только/.test(g);
+    /* самопоправка внутри одной фразы: «картошку, а нет хачапури» — прежняя позиция снимается */
+    if(/(?:^| )(?:нет|вернее|точнее|то есть|лучше)(?: |$)/.test(g)&&ops.length){if(ops[ops.length-1].i===i)set=true;else ops.pop()}
+    ops.push({i,q:q?+q[1]:1,del:/убер|убра|удал|без |отмен|не надо/.test(g),set});
+    end=x.e;
+  }
+  /* фраза разорвана паузой: «пирожок с капустой» ... «и яблоком» — начинка принимается как ещё один пирожок */
+  if(!ops.length&&last!=null&&/^Пирог/.test(MENU[last].n)){
+    const q=+((t.match(/#(\d+)/)||[])[1]||1);
+    [['яблоч?','Пирог с яблоком'],['мяс','Пирог с мясом'],['малин','Пирог с малиной']].forEach(([r,n])=>{if(new RegExp(r).test(t))ops.push({i:MENU.findIndex(x=>x.n===n),q})});
+  }
+  if(!ops.length&&last!=null&&/лучше|нет/.test(t)){const q=t.match(/#(\d+)/);if(q)ops.push({i:last,q:+q[1],set:1})}
+  return {ops,fin,uncertain:false};
+}
+/* покупатель может только добавлять; убрать или уменьшить — только кассир */
+function say(t){
+  const {ops,fin,uncertain}=parse(t);let msg='';
+  if(uncertain){note('Кажется, я не совсем расслышал. Повторите, пожалуйста.');return}
+  if(!ops.length){note('Кажется, я не совсем расслышал. Повторите, пожалуйста.');return}
+  ops.forEach(o=>{
+    const c=cart[o.i]||0;
+    if(isOff(o.i)){msg=MENU[o.i].n+': сейчас нет в наличии';return}
+    if(o.q>MAXQ){msg='Слишком большое количество: не больше '+MAXQ+' штук одной позиции';return}
+    const v=o.set?o.q:c+o.q;
+    if(o.del||v<c){msg='Убрать или уменьшить позицию может только кассир';return}
+    if(!c)bump(o.i);
+    cart[o.i]=Math.min(v,MAXQ);last=o.i;mark(o.i);
+    if(v>MAXQ)msg='Не больше '+MAXQ+' штук одной позиции';
+  });
+  render();
+  if(msg)note(msg);
+  if(fin)pay();
+}
+/* история чеков: в этой версии хранится в браузере, в версии на Python — в базе сервера; открыть её может только экран кассира */
+const loadHist=()=>fetch('/api/orders').then(r=>r.json()).then(a=>a.reverse()).catch(()=>[]);
+function saveCheck(){}
+let showHist=false;
+async function drawHist(){
+  const h=(await loadHist()).slice().reverse(),f=c=>c.slice(8,10)+'.'+c.slice(5,7)+'.'+c.slice(0,4)+' '+c.slice(11,16);
+  $('k-hist').innerHTML=`<div class="top"><h1>ЧЕКИ</h1><span class="badge">Всего: ${h.length} · ${h.reduce((s,c)=>s+c.total,0)} ₽</span><button class="btn" id="k-back2">← К заказу</button></div>`
+    +(h.length?h.map(c=>`<div class="chk"><div class="chk-h"><b>Чек № ${c.id}</b><span>${f(c.created)}</span><b>${c.total} ₽</b></div>${c.items.map(x=>`<div class="chk-i"><span>${x.name}</span><span>${x.qty} × ${x.price} ₽</span></div>`).join('')}</div>`).join(''):'<p class="badge">Чеков пока нет</p>');
+  $('k-back2').onclick=()=>{showHist=false;render(false)};
+}
+function render(local=true){
+  art();
+  const ids=[...new Set([...(ord||[]).filter(i=>cart[i]),...Object.keys(cart)])],tot=sum()+' ₽',C=isC();
+  const rows=ctl=>ids.length?ids.map(i=>`<li${i==flash?' class="new"':''}><span class="nm">${MENU[i].n}</span><span class="q">${ctl?`<button data-a="dec" data-i="${i}">−</button>${cart[i]} шт<button data-a="inc" data-i="${i}"${cart[i]>=MAXQ?' disabled':''}>+</button><button data-a="del" data-i="${i}">✕</button>`:cart[i]+' шт'}</span><span class="pr">${cart[i]*MENU[i].p} ₽</span></li>`).join(''):'<li class="em">Пока пусто</li>';
+  $('c-list').innerHTML=rows(0);
+  $('k-list').innerHTML=rows(st==='order');
+  /* Новые позиции добавляются в конец: сразу показываем нижнюю часть списка. */
+  requestAnimationFrame(()=>{
+    ['c-list','k-list'].forEach(id=>{
+      const list=$(id);
+      if(list)list.scrollTop=list.scrollHeight;
+    });
+  });
+  $('c-total').textContent=$('k-total').textContent=$('paysum').textContent=tot;
+  $('cust').hidden=!C;$('cash').hidden=C;
+  $('c-idle').hidden=st!=='idle';
+  $('c-order').hidden=st!=='order';
+  $('c-pay').hidden=st!=='pay'&&st!=='done';
+  $('tap').hidden=st!=='pay';
+  $('payh').textContent=st==='done'?'Оплачено ✓ Спасибо!':'Приложите карту к терминалу';
+  $('k-start').hidden=st!=='idle';
+  $('k-pay').hidden=st!=='order';
+  $('k-back').hidden=st!=='pay';
+  $('k-cancel').hidden=st==='idle'||st==='done';
+  $('k-st').textContent={idle:'Ждёт покупателя',order:'Идёт заказ',pay:'Ждём оплату картой',done:'Оплачено'}[st];
+  syncMic();
+  $('cash').classList.toggle('editing',inEdit());$('k-note').hidden=!inEdit();$('k-edit').textContent=edit?'✓ Готово — выйти из режима изменения':'Режим изменения';
+  {const H=showHist&&!C;$('k-hist').hidden=!H;document.querySelector('#cash .cols').hidden=H;if(H)drawHist()}
+  if(local)push();
+}
+/* микрофон слушает только на экране покупателя и только пока идёт заказ */
+function syncMic(){
+  if(isC()&&st==='order'&&micOK){
+    if(navigator.onLine===false){stop();micOff('Нет интернета: голосовой ввод отключён. Выбирайте блюда касанием по меню.');return}
+    if(!listening)listen();
+  }else if(listening)stop();
+}
+addEventListener('online',()=>{micOK=true;render(false)});
+addEventListener('offline',()=>render(false));
+function stop(){
+  if(rec){rec.onend=rec.onerror=null;try{rec.abort()}catch(_){}rec=null}
+  listening=false;$('mic').classList.remove('on');
+}
+function micOff(s){listening=false;$('mic').textContent='🔇';$('mic').classList.remove('on');note(s)}
+function listen(){
+  if(!SR){micOK=false;micOff('Этот браузер не поддерживает распознавание речи (Firefox, Safari). Нужен Chrome или Edge.');return}
+  rec=new SR();rec.lang='ru-RU';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{
+    let f='',i='';
+    for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)f+=r[0].transcript;else i+=r[0].transcript}
+    note('«'+(f||i).trim()+'»');
+    if(f){const finalResult=e.results[e.results.length-1]?.[0];if(finalResult&&typeof finalResult.confidence==='number'&&finalResult.confidence>0&&finalResult.confidence<0.58){note('Кажется, я не совсем расслышал. Повторите, пожалуйста.')}else say(f)}
+  };
+  rec.onerror=e=>{
+    if(e.error==='no-speech'||e.error==='aborted')return;
+    micOK=false;micOff((ERR[e.error]||'Ошибка микрофона')+' ('+e.error+')');
+  };
+  rec.onend=()=>{listening=false;if(micOK)syncMic()};
+  try{rec.start();listening=true;$('mic').textContent='🔊';$('mic').classList.add('on');note('Слушаю…')}catch(_){listening=false}
+}
+function begin(){cart={};ord=[];last=null;micOK=true;st='order';render()}
+function reset(){stop();cart={};ord=[];st='idle';render()}
+function pay(){if(!sum()){note('Корзина пуста. Сначала назовите заказ.');return}st='pay';render()}
+
+function addItem(i){
+  if(st==='idle'&&!isC())st='order';
+  if(st!=='order')return;
+  if(isOff(i)){note(MENU[i].n+': сейчас нет в наличии');return}
+  if((cart[i]||0)>=MAXQ){note('Не больше '+MAXQ+' штук одной позиции');return}
+  if(!cart[i])bump(i);
+  cart[i]=(cart[i]||0)+1;last=i;mark(i);render();
+}
+
+$('start').onclick=$('k-start').onclick=begin;
+let cancelT=0;
+$('k-cancel').onclick=()=>{
+  const b=$('k-cancel');
+  if(!cancelT){b.textContent='Точно отменить?';cancelT=setTimeout(()=>{cancelT=0;b.textContent='Отменить заказ'},3000);return}
+  clearTimeout(cancelT);cancelT=0;b.textContent='Отменить заказ';reset();
+};
+$('k-pay').onclick=$('goPay').onclick=pay;
+$('k-back').onclick=()=>{st='order';render()};
+$('mic').onclick=()=>{micOK=true;stop();render(false)};
+
+
+$('menu').onclick=$('kmenu').onclick=$('drinks').onclick=$('kdrinks').onclick=e=>{
+  if(inEdit()){
+    const t=e.target.closest('[data-t]'),p=e.target.closest('[data-p]');
+    if(t)toggleOff(+t.dataset.t);else if(p){pick=p.dataset.p;$('file').click()}
+    return;
+  }
+  const b=e.target.closest('button');if(b)addItem(b.dataset.i);
+};
+$('k-list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=b.dataset.i,a=b.dataset.a;
+  if(a==='inc'){if(cart[i]<MAXQ)cart[i]++}else if(a==='dec'){if(--cart[i]<1)delete cart[i]}else delete cart[i];
+  render();
+};
+$('k-histbtn').onclick=()=>{showHist=true;render(false)};
+$('k-edit').onclick=()=>{edit=!edit;render(false)};
+$('tap').onclick=()=>{saveCheck();st='done';render();setTimeout(()=>{if(st==='done')reset()},3500)};
+function fit(f,W,H,cover,cb){
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{
+    const k=(cover?Math.max:Math.min)(W/im.width,H/im.height),c=document.createElement('canvas');
+    c.width=cover?W:im.width*k;c.height=cover?H:im.height*k;
+    c.getContext('2d').drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)/2,im.width*k,im.height*k);
+    cb(c.toDataURL(cover?'image/jpeg':'image/png',.82))};im.src=r.result};
+  r.readAsDataURL(f);
+}
+document.querySelectorAll('.logo').forEach(l=>l.onclick=()=>{if(inEdit()){pick='logo';$('file').click()}});
+$('file').onchange=e=>{
+  const f=e.target.files[0],p=pick;e.target.value='';
+  if(!f||p==null)return;
+  fit(f,p==='logo'?480:240,p==='logo'?240:180,p!=='logo',u=>{if(p==='logo')logo=u;else imgs[p]=u;save();render()});
+};
+onhashchange=()=>render(false);
+render(false);
+</script>
+
+<style>
+/* В режиме изменения карточки должны увеличиваться, чтобы кнопка стоп-листа не обрезалась. */
+.menu.ed>button
+{
+    height:auto;
+    min-height:100px;
+    overflow:visible;
+    flex-wrap:wrap;
+    align-content:center
+}
+.menu.ed>button .tg
+{
+    position:static;
+    flex:0 0 100%;
+    box-sizing:border-box;
+    margin-top:3px;
+    padding:6px 4px;
+    font-size:13px;
+    line-height:1.15;
+    white-space:normal
+}
+.menu.ed>button .pic
+{
+    flex:none
+}
+.dk .tg
+{
+    display:block;
+    visibility:visible
+}
+</style>
+</body>
+</html>
+
+<style>
+/* Плотная сетка: вся витрина видна при масштабе браузера 100% */
+.menu
+{
+    grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+    gap:5px
+}
+.menu>button
+{
+    min-width:0;
+    min-height:48px;
+    height:50px;
+    padding:4px 6px;
+    gap:6px;
+    overflow:hidden
+}
+.menu>button .pic
+{
+    width:38px;
+    height:38px;
+    font-size:22px
+}
+.menu>button .cap
+{
+    min-width:0;
+    gap:1px;
+    font-size:13px;
+    line-height:1.05
+}
+.menu>button .cap>span
+{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    overflow-wrap:anywhere
+}
+.menu>button .cap>b
+{
+    font-size:12px
+}
+.menu>button .edit
+{
+    font-size:12px;
+    padding:2px 4px
+}
+.sec
+{
+    margin:2px 0 0;
+    font-size:14px;
+    line-height:1.05
+}
+.dk
+{
+    padding:5px;
+    gap:5px 8px;
+    min-height:48px
+}
+.dk .pic
+{
+    width:38px;
+    height:34px;
+    font-size:22px
+}
+.dn
+{
+    font-size:15px;
+    min-width:65px
+}
+.sizes
+{
+    gap:4px
+}
+.menu .sizes button
+{
+    min-width:0;
+    min-height:40px;
+    padding:4px 6px;
+    font-size:12px;
+    gap:1px
+}
+.menu .sizes button span
+{
+    font-size:11px
+}
+.menu .sizes button b
+{
+    font-size:12px
+}
+@media (max-width:900px)
+{
+    .menu
+    {
+        grid-template-columns:repeat(auto-fill,minmax(118px,1fr))
+    }
+    .menu>button
+    {
+        height:46px;
+        min-height:46px
+    }
+    .menu>button .pic
+    {
+        width:34px;
+        height:34px
+    }
+}
+@media (max-width:700px)
+{
+    .menu
+    {
+        grid-template-columns:repeat(auto-fill,minmax(145px,1fr))
+    }
+    .menu>button
+    {
+        height:52px;
+        min-height:52px
+    }
+}
+</style>
+
+<style>
+/* Сбалансированная витрина: читаемые карточки без лишней высоты */
+.menu
+{
+    grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+    gap:7px
+}
+.menu>button
+{
+    height:62px;
+    min-height:62px;
+    padding:5px 7px;
+    gap:7px
+}
+.menu>button .pic
+{
+    width:46px;
+    height:46px;
+    font-size:26px
+}
+.menu>button .cap
+{
+    font-size:14px;
+    line-height:1.12;
+    gap:2px
+}
+.menu>button .cap>span
+{
+    -webkit-line-clamp:2
+}
+.menu>button .cap>b
+{
+    font-size:13px
+}
+.menu>button .edit
+{
+    font-size:14px;
+    padding:3px 5px
+}
+.sec
+{
+    margin:4px 0 1px;
+    font-size:15px;
+    line-height:1.1
+}
+.dk
+{
+    min-height:56px;
+    padding:6px 8px;
+    gap:6px 9px
+}
+.dk .pic
+{
+    width:44px;
+    height:40px;
+    font-size:25px
+}
+.dn
+{
+    font-size:17px;
+    min-width:72px
+}
+.sizes
+{
+    gap:5px
+}
+.menu .sizes button
+{
+    min-width:0;
+    min-height:46px;
+    padding:5px 7px;
+    font-size:13px
+}
+.menu .sizes button span
+{
+    font-size:12px
+}
+.menu .sizes button b
+{
+    font-size:13px
+}
+@media (max-width:900px)
+{
+    .menu
+    {
+        grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+        gap:6px
+    }
+    .menu>button
+    {
+        height:60px;
+        min-height:60px
+    }
+    .menu>button .pic
+    {
+        width:43px;
+        height:43px
+    }
+}
+@media (max-width:700px)
+{
+    .menu
+    {
+        grid-template-columns:repeat(auto-fill,minmax(155px,1fr))
+    }
+    .menu>button
+    {
+        height:62px;
+        min-height:62px
+    }
+}
+</style>
